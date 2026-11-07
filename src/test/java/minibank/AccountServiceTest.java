@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AccountServiceTest {
-    private final Repository<AccountNumber, BankAccount> accounts = new InMemoryRepository<>();
+    private final AccountRepository accounts = new InMemoryAccountRepository();
     private final AccountService service = new AccountService(accounts);
 
     @Test

@@ -9,10 +9,10 @@ import java.util.OptionalDouble;
 import java.util.function.Predicate;
 
 public class BankReportService {
-    private final Repository<AccountNumber, BankAccount> accounts;
+    private final AccountRepository accounts;
     private final TransferService transferService;
 
-    public BankReportService(Repository<AccountNumber, BankAccount> accounts,
+    public BankReportService(AccountRepository accounts,
                              TransferService transferService) {
         if (accounts == null) {
             throw new IllegalArgumentException("Репозиторий счетов не может быть нулевым");

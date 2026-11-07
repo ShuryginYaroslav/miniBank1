@@ -7,7 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BankReportServiceTest {
-    private final Repository<AccountNumber, BankAccount> accounts = new InMemoryRepository<>();
+    private final AccountRepository accounts = new InMemoryAccountRepository();
     private final TransferService transferService =
             new TransferService(new NoCommission(), new FakeNotificationService());
     private final BankReportService service = new BankReportService(accounts, transferService);

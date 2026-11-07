@@ -11,7 +11,7 @@ public class BankService {
     private final TransferApplicationService transferApplicationService;
     private final BankReportService bankReportService;
 
-    public BankService(Repository<AccountNumber, BankAccount> accounts,
+    public BankService(AccountRepository accounts,
                        TransferService transferService) {
         this(new AccountService(accounts),
                 new TransferApplicationService(accounts, transferService),

@@ -13,7 +13,7 @@ class BankServiceTest {
     private static final AccountNumber ACC_FROM = new AccountNumber("1111111111");
     private static final AccountNumber ACC_TO = new AccountNumber("2222222222");
 
-    private final Repository<AccountNumber, BankAccount> accounts = new InMemoryRepository<>();
+    private final AccountRepository accounts = new InMemoryAccountRepository();
     private final TransactionJournal journal = new TransactionJournal();
     private final FakeNotificationService notificationService = new FakeNotificationService();
     private final BlockedAccountRegistry blockedAccounts = new BlockedAccountRegistry();
