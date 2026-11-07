@@ -1,5 +1,10 @@
 package minibank;
 
+import bank.domain.*;
+import bank.application.*;
+import bank.ports.*;
+import bank.adapters.*;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

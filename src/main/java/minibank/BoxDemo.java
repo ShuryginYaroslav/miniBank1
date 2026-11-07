@@ -1,5 +1,10 @@
 package minibank;
 
+import bank.domain.*;
+import bank.application.*;
+import bank.ports.*;
+import bank.adapters.*;
+
 public class BoxDemo {
     public static void main(String[] args) {
         Box<String> text = new Box<>();

@@ -1,5 +1,10 @@
 package minibank;
 
+import bank.domain.*;
+import bank.application.*;
+import bank.ports.*;
+import bank.adapters.*;
+
 public class GenericMethodsDemo {
     public static void main(String[] args) {
         String[] names = {"Ivan", "Petr", "Oleg"};

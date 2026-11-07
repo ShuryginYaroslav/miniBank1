@@ -1,5 +1,10 @@
 package minibank;
 
+import bank.domain.*;
+import bank.application.*;
+import bank.ports.*;
+import bank.adapters.*;
+
 public class Demo {
     public static void main(String[] args) {
         CommissionPolicy noCommission = amount -> 0.0;

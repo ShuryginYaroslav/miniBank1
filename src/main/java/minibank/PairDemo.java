@@ -1,5 +1,10 @@
 package minibank;
 
+import bank.domain.*;
+import bank.application.*;
+import bank.ports.*;
+import bank.adapters.*;
+
 public class PairDemo {
     public static void main(String[] args) {
         Pair<String, Integer> age = new Pair<>("Ivan", 20);
