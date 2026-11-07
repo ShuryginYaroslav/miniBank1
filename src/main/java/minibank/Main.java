@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        TransferService transferService = new TransferService(new PercentCommission(0.01), new ConsoleNotificationService());
+        TransferService transferService = new TransferService(new PercentCommission(0.01), new ConsoleNotificationAdapter());
 
         System.out.println("=== МИНИ-БАНК ===");
         System.out.print("Введите номер счёта: ");
