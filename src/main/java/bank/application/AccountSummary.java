@@ -1,9 +1,7 @@
 package bank.application;
 
-import bank.domain.*;
-import bank.application.*;
-import bank.ports.*;
-import bank.adapters.*;
+import bank.domain.AccountNumber;
+
 
 public record AccountSummary(
         AccountNumber number,

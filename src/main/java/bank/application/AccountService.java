@@ -1,34 +1,46 @@
 package bank.application;
 
-import bank.domain.*;
-import bank.application.*;
-import bank.ports.*;
-import bank.adapters.*;
+import bank.ports.AccountReader;
+import bank.ports.AccountRepository;
+import bank.ports.AccountWriter;
+
+import bank.domain.BankAccount;
+
+import bank.domain.AccountNumber;
 
 import java.util.Optional;
 
 public class AccountService {
-    private final AccountRepository accounts;
+    private final AccountReader accountReader;
+    private final AccountWriter accountWriter;
+
+    public AccountService(AccountReader accountReader, AccountWriter accountWriter) {
+        if (accountReader == null) {
+            throw new IllegalArgumentException("Account reader must not be null");
+        }
+        if (accountWriter == null) {
+            throw new IllegalArgumentException("Account writer must not be null");
+        }
+        this.accountReader = accountReader;
+        this.accountWriter = accountWriter;
+    }
 
     public AccountService(AccountRepository accounts) {
-        if (accounts == null) {
-            throw new IllegalArgumentException("Репозиторий счетов не может быть нулевым");
-        }
-        this.accounts = accounts;
+        this(accounts, accounts);
     }
 
     public void open(BankAccount account) {
         if (account == null) {
-            throw new IllegalArgumentException("Счёт не может быть null");
+            throw new IllegalArgumentException("Account must not be null");
         }
-        accounts.save(account);
+        accountWriter.save(account);
     }
 
     public Optional<BankAccount> find(AccountNumber number) {
-        return accounts.findById(number);
+        return accountReader.findById(number);
     }
 
     public boolean close(AccountNumber number) {
-        return accounts.deleteById(number);
+        return accountWriter.deleteById(number);
     }
 }

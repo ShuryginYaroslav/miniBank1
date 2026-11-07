@@ -1,9 +1,7 @@
 package bank.adapters;
 
-import bank.domain.*;
-import bank.application.*;
-import bank.ports.*;
-import bank.adapters.*;
+import bank.ports.NotificationService;
+
 
 public class RetryNotificationDecorator implements NotificationService {
     private final NotificationService delegate;

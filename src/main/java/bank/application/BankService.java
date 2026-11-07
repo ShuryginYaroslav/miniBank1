@@ -1,9 +1,15 @@
 package bank.application;
 
-import bank.domain.*;
-import bank.application.*;
-import bank.ports.*;
-import bank.adapters.*;
+import bank.ports.AccountReader;
+import bank.ports.AccountRepository;
+import bank.ports.AccountWriter;
+
+import bank.domain.TransactionJournal;
+import bank.domain.Transaction;
+import bank.domain.DebitAccount;
+import bank.domain.CommissionPolicy;
+import bank.domain.BankAccount;
+import bank.domain.AccountNumber;
 
 import java.util.Comparator;
 import java.util.List;
@@ -18,22 +24,28 @@ public class BankService {
 
     public BankService(AccountRepository accounts,
                        TransferService transferService) {
-        this(new AccountService(accounts),
-                new TransferApplicationService(accounts, transferService),
-                new BankReportService(accounts, transferService));
+        this(accounts, accounts, transferService);
+    }
+
+    public BankService(AccountReader accountReader,
+                       AccountWriter accountWriter,
+                       TransferService transferService) {
+        this(new AccountService(accountReader, accountWriter),
+                new TransferApplicationService(accountReader, transferService),
+                new BankReportService(accountReader, transferService));
     }
 
     public BankService(AccountService accountService,
                        TransferApplicationService transferApplicationService,
                        BankReportService bankReportService) {
         if (accountService == null) {
-            throw new IllegalArgumentException("Сервис счетов не может быть нулевым");
+            throw new IllegalArgumentException("Account service must not be null");
         }
         if (transferApplicationService == null) {
-            throw new IllegalArgumentException("Сервис переводов не может быть нулевым");
+            throw new IllegalArgumentException("Transfer application service must not be null");
         }
         if (bankReportService == null) {
-            throw new IllegalArgumentException("Сервис отчётности не может быть нулевым");
+            throw new IllegalArgumentException("Bank report service must not be null");
         }
         this.accountService = accountService;
         this.transferApplicationService = transferApplicationService;

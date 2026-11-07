@@ -1,21 +1,22 @@
 package bank.application;
 
-import bank.domain.*;
-import bank.application.*;
-import bank.ports.*;
-import bank.adapters.*;
+import bank.ports.AccountReader;
+import bank.domain.Transaction;
+import bank.domain.CommissionPolicy;
+import bank.domain.BankAccount;
+import bank.domain.AccountNumber;
 
 public class TransferApplicationService {
-    private final AccountRepository accounts;
+    private final AccountReader accounts;
     private final TransferService transferService;
 
-    public TransferApplicationService(AccountRepository accounts,
+    public TransferApplicationService(AccountReader accounts,
                                       TransferService transferService) {
         if (accounts == null) {
-            throw new IllegalArgumentException("Репозиторий счетов не может быть нулевым");
+            throw new IllegalArgumentException("Account repository must not be null");
         }
         if (transferService == null) {
-            throw new IllegalArgumentException("Сервис переводов не может быть нулевым");
+            throw new IllegalArgumentException("Transfer service must not be null");
         }
         this.accounts = accounts;
         this.transferService = transferService;

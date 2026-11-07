@@ -1,9 +1,11 @@
 package bank.adapters;
 
-import bank.domain.*;
-import bank.application.*;
-import bank.ports.*;
-import bank.adapters.*;
+import bank.ports.AccountRepository;
+
+import bank.domain.BankAccount;
+
+import bank.domain.AccountNumber;
+
 
 import java.util.ArrayList;
 import java.util.HashMap;

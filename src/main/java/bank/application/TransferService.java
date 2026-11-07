@@ -1,9 +1,27 @@
 package bank.application;
 
-import bank.domain.*;
-import bank.application.*;
-import bank.ports.*;
-import bank.adapters.*;
+import bank.domain.TransactionStatus;
+
+import bank.domain.TransferLimitExceededException;
+
+import bank.domain.InvalidAmountException;
+
+import bank.domain.TransactionJournal;
+
+import bank.domain.BlockedAccountRegistry;
+
+import bank.domain.AccountNumber;
+
+import bank.ports.NotificationService;
+
+import bank.domain.TransactionType;
+
+import bank.domain.Transaction;
+
+import bank.domain.CommissionPolicy;
+
+import bank.domain.BankAccount;
+
 
 public class TransferService {
     private static final double TRANSFER_LIMIT = 50_000;
