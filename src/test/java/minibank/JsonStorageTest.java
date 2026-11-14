@@ -30,4 +30,19 @@ class JsonStorageTest {
         assertTrue(json.contains("\"owner\" : \"Ivan\""));
         assertTrue(json.contains("\"type\" : \"SavingsAccount\""));
     }
+
+    @Test
+    void loadAccountsReadsSavedJson(@TempDir Path tempDir) throws Exception {
+        Path path = tempDir.resolve("data/accounts.json");
+        JsonStorage storage = new JsonStorage();
+        List<AccountDto> accounts = List.of(
+                new AccountDto("1111111111", "Ivan", 1000.0, "DebitAccount"),
+                new AccountDto("2222222222", "Anna", 500.0, "SavingsAccount")
+        );
+        storage.saveAccounts(path, accounts);
+
+        List<AccountDto> loaded = storage.loadAccounts(path);
+
+        assertEquals(accounts, loaded);
+    }
 }
