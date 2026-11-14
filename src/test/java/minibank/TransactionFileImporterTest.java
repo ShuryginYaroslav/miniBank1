@@ -38,4 +38,19 @@ class TransactionFileImporterTest {
                 () -> new TransactionFileImporter().load(path));
         assertTrue(ex.getMessage().contains("Invalid transaction line"));
     }
+
+    @Test
+    void countSuccessfulUsesFileContent(@TempDir Path tempDir) throws Exception {
+        Path path = tempDir.resolve("transactions.csv");
+        Files.write(path, List.of(
+                "id;from;to;amount;status",
+                "1;1111111111;2222222222;1000.0;SUCCESS",
+                "2;3333333333;;500.0;REJECTED",
+                "3;4444444444;5555555555;10.0;SUCCESS"
+        ));
+
+        long count = new TransactionFileImporter().countSuccessful(path);
+
+        assertEquals(2, count);
+    }
 }

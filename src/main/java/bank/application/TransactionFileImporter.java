@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class TransactionFileImporter {
     public List<TransactionDto> load(Path path) throws IOException {
@@ -40,5 +41,16 @@ public class TransactionFileImporter {
             }
         }
         return result;
+    }
+
+    public long countSuccessful(Path path) throws IOException {
+        if (path == null) {
+            throw new IllegalArgumentException("Path must not be null");
+        }
+        try (Stream<String> lines = Files.lines(path)) {
+            return lines
+                    .filter(line -> line.contains("SUCCESS"))
+                    .count();
+        }
     }
 }
