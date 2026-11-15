@@ -1,6 +1,7 @@
 package minibank;
 
 import bank.application.ExternalRatesClient;
+import bank.application.dto.RateDto;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +43,26 @@ class ExternalRatesClientTest {
             IllegalStateException ex = assertThrows(IllegalStateException.class,
                     () -> new ExternalRatesClient().get(url));
             assertEquals("HTTP error: 500", ex.getMessage());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void getRateParsesJsonBodyToDto() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+        server.createContext("/rate", exchange -> {
+            byte[] body = "{\"currency\":\"USD\",\"value\":92.5}".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        server.start();
+        try {
+            String url = "http://localhost:" + server.getAddress().getPort() + "/rate";
+            RateDto rate = new ExternalRatesClient().getRate(url);
+            assertEquals(new RateDto("USD", 92.5), rate);
         } finally {
             server.stop(0);
         }
