@@ -11,6 +11,8 @@ import bank.domain.CommissionPolicy;
 import bank.domain.BankAccount;
 import bank.domain.AccountNumber;
 
+import bank.domain.RequiresRole;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -128,6 +130,7 @@ public class BankService {
         return bankReportService.richestAccount();
     }
 
+    @RequiresRole("ADMIN")
     public boolean closeAccount(AccountNumber number) {
         return accountService.close(number);
     }

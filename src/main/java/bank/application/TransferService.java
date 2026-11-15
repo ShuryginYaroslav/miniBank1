@@ -22,7 +22,9 @@ import bank.domain.CommissionPolicy;
 
 import bank.domain.BankAccount;
 
+import bank.domain.Audited;
 
+@Audited
 public class TransferService {
     private static final double TRANSFER_LIMIT = 50_000;
 
