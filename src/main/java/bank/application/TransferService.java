@@ -45,16 +45,16 @@ public class TransferService {
     public TransferService(CommissionPolicy commissionPolicy, NotificationService notificationService,
                            BlockedAccountRegistry blockedAccounts, TransactionJournal journal) {
         if (commissionPolicy == null) {
-            throw new IllegalArgumentException("Политика комиссии не может быть нулевой");
+            throw new IllegalArgumentException("Комиссия не может быть пустой");
         }
         if (notificationService == null) {
-            throw new IllegalArgumentException("Cервис уведомлений не может быть нулевым");
+            throw new IllegalArgumentException("Сервис уведомлений не может быть пустым");
         }
         if (blockedAccounts == null) {
-            throw new IllegalArgumentException("Реестр заблокированных счетов не может быть нулевым");
+            throw new IllegalArgumentException("Реестр заблокированных не может быть пустым");
         }
         if (journal == null) {
-            throw new IllegalArgumentException("Журнал транзакций не может быть нулевым");
+            throw new IllegalArgumentException("Журнал транзакций не может быть пустым");
         }
         this.commissionPolicy = commissionPolicy;
         this.notificationService = notificationService;
@@ -70,15 +70,15 @@ public class TransferService {
         if (amount <= 0) {
             throw new InvalidAmountException("Сумма перевода должна быть положительной");
         }
-
+        if (from == null || to == null) {
+            throw new IllegalArgumentException("Счёт не может быть null");
+        }
         if (blockedAccounts.isBlocked(from.getNumber())) {
             throw new IllegalStateException("Source account is blocked");
         }
-
         if (from.equals(to)) {
             throw new IllegalArgumentException("Нельзя перевести на тот же счёт");
         }
-
         if (amount > TRANSFER_LIMIT) {
             throw new TransferLimitExceededException("Превышен лимит перевода");
         }
@@ -86,19 +86,21 @@ public class TransferService {
         double commission = commissionPolicy.calculate(amount);
         double totalToWithdraw = amount + commission;
 
-        from.withdraw(totalToWithdraw);
-        to.deposit(amount);
-
-        notificationService.notify("Трансфер " + amount + " завершен");
-
-        journal.add(new Transaction(
-                (long) (journal.size() + 1),
-                TransactionType.TRANSFER,
-                from.getNumber(),
-                amount,
-                TransactionStatus.SUCCESS
-        ));
+        BankAccount first = from.getId().value().compareTo(to.getId().value()) < 0 ? from : to;
+        BankAccount second = first == from ? to : from;
+        synchronized (first) {
+            synchronized (second) {
+                from.withdraw(totalToWithdraw);
+                to.deposit(amount);
+                notificationService.notify("Трансфер " + amount + " завершен");
+                journal.add(new Transaction(
+                        (long) (journal.size() + 1),
+                        TransactionType.TRANSFER,
+                        from.getNumber(),
+                        amount,
+                        TransactionStatus.SUCCESS
+                ));
+            }
+        }
     }
 }
-
-

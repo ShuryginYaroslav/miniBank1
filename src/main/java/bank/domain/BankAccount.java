@@ -1,6 +1,5 @@
 package bank.domain;
 
-
 import java.util.Objects;
 
 public abstract class BankAccount implements Identifiable<AccountNumber> {
@@ -13,21 +12,21 @@ public abstract class BankAccount implements Identifiable<AccountNumber> {
             throw new IllegalArgumentException("Начальный баланс не может быть отрицательным");
         }
         if (number == null) {
-            throw new IllegalArgumentException("Номер счета не может быть null");
+            throw new IllegalArgumentException("Номер счёта не может быть null");
         }
         this.number = number;
         this.owner = owner;
         this.balance = initialBalance;
     }
 
-    public void deposit(double amount) {
+    public synchronized void deposit(double amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Сумма должна быть положительной");
         }
         this.balance += amount;
     }
 
-    public void withdraw(double amount) {
+    public synchronized void withdraw(double amount) {
         if (amount <= 0) {
             throw new IllegalArgumentException("Сумма должна быть положительной");
         }
@@ -39,7 +38,7 @@ public abstract class BankAccount implements Identifiable<AccountNumber> {
 
     protected abstract double getAvailableAmount();
 
-    public double getBalance() {
+    public synchronized double getBalance() {
         return balance;
     }
 
