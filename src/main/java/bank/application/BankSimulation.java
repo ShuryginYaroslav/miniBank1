@@ -201,17 +201,28 @@ public class BankSimulation {
     private class StatisticsTask implements Runnable {
         @Override
         public void run() {
+            long lastAttempts = 0;
+            long lastTimeNanos = System.nanoTime();
             while (running.get() && !Thread.currentThread().isInterrupted()) {
-                double total = 0.0;
-                for (BankAccount account : accounts) {
-                    total += account.getBalance();
-                }
                 try {
-                    Thread.sleep(300);
+                    Thread.sleep(500);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     return;
                 }
+                long now = System.nanoTime();
+                long attempts = totalAttempts.get();
+                long success = successfulTransfers.get();
+                long failed = failedTransfers.get();
+                long deltaAttempts = attempts - lastAttempts;
+                long deltaNanos = now - lastTimeNanos;
+                long opsPerSec = deltaNanos > 0 ? (deltaAttempts * 1_000_000_000L) / deltaNanos : 0;
+                System.out.println("[STATISTICS]");
+                System.out.println("success = " + success);
+                System.out.println("failed = " + failed);
+                System.out.println("operations/sec ~= " + opsPerSec);
+                lastAttempts = attempts;
+                lastTimeNanos = now;
             }
         }
     }
