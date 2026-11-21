@@ -17,6 +17,7 @@ public class BankSimulation {
     private final AtomicBoolean inconsistentStateDetected = new AtomicBoolean(false);
     private final AtomicLong successfulTransfers = new AtomicLong();
     private final AtomicLong failedTransfers = new AtomicLong();
+    private final AtomicLong totalAttempts = new AtomicLong();
     private double initialTotal;
     private double finalTotal;
 
@@ -90,6 +91,10 @@ public class BankSimulation {
         return failedTransfers.get();
     }
 
+    public long getTotalAttempts() {
+        return totalAttempts.get();
+    }
+
     public void printFinalBalances() {
         System.out.println("Final balances:");
         for (BankAccount account : accounts) {
@@ -98,6 +103,9 @@ public class BankSimulation {
         System.out.println("Total: " + computeTotal());
         System.out.println("Successful transfers: " + successfulTransfers.get());
         System.out.println("Failed transfers: " + failedTransfers.get());
+        System.out.println("Total attempts: " + totalAttempts.get());
+        System.out.println("successfulTransfers + failedTransfers == totalAttempts: "
+                + (successfulTransfers.get() + failedTransfers.get() == totalAttempts.get()));
     }
 
     private double computeTotal() {
@@ -139,6 +147,7 @@ public class BankSimulation {
                     continue;
                 }
                 double amount = 1 + random.nextInt(1000);
+                totalAttempts.incrementAndGet();
                 try {
                     transferService.transfer(from, to, amount);
                     successfulTransfers.incrementAndGet();

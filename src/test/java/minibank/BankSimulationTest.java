@@ -125,4 +125,27 @@ class BankSimulationTest {
         assertFalse(t2.isAlive());
         assertEquals(200_000.0, a.getBalance() + b.getBalance(), 0.0001);
     }
+
+    @Test
+    void transferCountersAreConsistent() throws Exception {
+        List<BankAccount> accounts = List.of(
+                new DebitAccount(new AccountNumber("1000000001"), "A", 100_000),
+                new DebitAccount(new AccountNumber("1000000002"), "B", 100_000),
+                new DebitAccount(new AccountNumber("1000000003"), "C", 100_000),
+                new DebitAccount(new AccountNumber("1000000004"), "D", 100_000),
+                new DebitAccount(new AccountNumber("1000000005"), "E", 100_000)
+        );
+        TransferService transferService = new TransferService(new NoCommission(), new NotificationService() {
+            @Override
+            public void notify(String message) {
+            }
+        });
+        BankSimulation simulation = new BankSimulation(accounts, transferService);
+
+        simulation.run();
+
+        assertTrue(simulation.getTotalAttempts() > 0);
+        assertEquals(simulation.getTotalAttempts(),
+                simulation.getSuccessfulTransfers() + simulation.getFailedTransfers());
+    }
 }
