@@ -66,4 +66,26 @@ class BankSimulationTest {
         assertFalse(simulation.isInconsistentStateDetected());
         assertTrue(simulation.getSuccessfulTransfers() + simulation.getFailedTransfers() > 0);
     }
+
+    @Test
+    void initialAndFinalTotalAreRecorded() throws Exception {
+        List<BankAccount> accounts = List.of(
+                new DebitAccount(new AccountNumber("1000000001"), "A", 100_000),
+                new DebitAccount(new AccountNumber("1000000002"), "B", 100_000),
+                new DebitAccount(new AccountNumber("1000000003"), "C", 100_000),
+                new DebitAccount(new AccountNumber("1000000004"), "D", 100_000),
+                new DebitAccount(new AccountNumber("1000000005"), "E", 100_000)
+        );
+        TransferService transferService = new TransferService(new NoCommission(), new NotificationService() {
+            @Override
+            public void notify(String message) {
+            }
+        });
+        BankSimulation simulation = new BankSimulation(accounts, transferService);
+
+        simulation.run();
+
+        assertEquals(500_000.0, simulation.getInitialTotal(), 0.0001);
+        assertEquals(simulation.getInitialTotal(), simulation.getFinalTotal(), 0.0001);
+    }
 }

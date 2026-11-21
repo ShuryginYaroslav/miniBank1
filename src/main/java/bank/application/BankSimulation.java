@@ -17,6 +17,8 @@ public class BankSimulation {
     private final AtomicBoolean inconsistentStateDetected = new AtomicBoolean(false);
     private final AtomicLong successfulTransfers = new AtomicLong();
     private final AtomicLong failedTransfers = new AtomicLong();
+    private double initialTotal;
+    private double finalTotal;
 
     public BankSimulation(List<BankAccount> accounts, TransferService transferService) {
         if (accounts == null || accounts.size() < 5) {
@@ -30,6 +32,9 @@ public class BankSimulation {
     }
 
     public void run() throws InterruptedException {
+        initialTotal = computeTotal();
+        System.out.println("INITIAL_TOTAL=" + initialTotal);
+
         Thread[] clients = new Thread[5];
         for (int i = 0; i < clients.length; i++) {
             clients[i] = new Thread(new ClientTask(), "client-" + (i + 1));
@@ -56,7 +61,18 @@ public class BankSimulation {
         fraud.join();
         stats.join();
 
+        finalTotal = computeTotal();
+        System.out.println("FINAL_TOTAL=" + finalTotal);
+        System.out.println("INITIAL_TOTAL == FINAL_TOTAL: " + (Math.abs(initialTotal - finalTotal) < 0.0001));
         printFinalBalances();
+    }
+
+    public double getInitialTotal() {
+        return initialTotal;
+    }
+
+    public double getFinalTotal() {
+        return finalTotal;
     }
 
     public boolean isInconsistentStateDetected() {
