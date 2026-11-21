@@ -52,11 +52,14 @@ public class BankSimulation {
 
         Thread.sleep(3000);
         running.set(false);
-        fraud.interrupt();
 
         for (Thread t : clients) {
             t.join();
         }
+
+        auditor.interrupt();
+        fraud.interrupt();
+        stats.interrupt();
         auditor.join();
         fraud.join();
         stats.join();
@@ -149,7 +152,7 @@ public class BankSimulation {
     private class AuditorTask implements Runnable {
         @Override
         public void run() {
-            while (running.get()) {
+            while (running.get() && !Thread.currentThread().isInterrupted()) {
                 double total = totalBalanceSnapshot();
                 if (Math.abs(total - initialTotal) < 0.0001) {
                     System.out.println("[MONITOR] total=" + (long) total + " OK");
@@ -189,7 +192,7 @@ public class BankSimulation {
     private class StatisticsTask implements Runnable {
         @Override
         public void run() {
-            while (running.get()) {
+            while (running.get() && !Thread.currentThread().isInterrupted()) {
                 double total = 0.0;
                 for (BankAccount account : accounts) {
                     total += account.getBalance();
