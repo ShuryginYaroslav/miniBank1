@@ -66,9 +66,15 @@ public class BankSimulation {
         stats.join();
 
         finalTotal = computeTotal();
-        System.out.println("FINAL_TOTAL=" + finalTotal);
-        System.out.println("INITIAL_TOTAL == FINAL_TOTAL: " + (Math.abs(initialTotal - finalTotal) < 0.0001));
         printFinalBalances();
+        System.out.println();
+        System.out.println("=== FINAL REPORT ===");
+        System.out.println("Initial total: " + (long) initialTotal);
+        System.out.println("Final total: " + (long) finalTotal);
+        System.out.println("Successful transfers: " + successfulTransfers.get());
+        System.out.println("Failed transfers: " + failedTransfers.get());
+        System.out.println("Bank invariant: " + (Math.abs(initialTotal - finalTotal) < 0.0001 ? "OK" : "BROKEN"));
+        System.out.println("All workers stopped.");
     }
 
     public double getInitialTotal() {
