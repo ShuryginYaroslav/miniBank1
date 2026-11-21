@@ -151,8 +151,11 @@ public class BankSimulation {
         public void run() {
             while (running.get()) {
                 double total = totalBalanceSnapshot();
-                if (Math.abs(total - INITIAL_TOTAL) > 0.0001) {
+                if (Math.abs(total - initialTotal) < 0.0001) {
+                    System.out.println("[MONITOR] total=" + (long) total + " OK");
+                } else {
                     inconsistentStateDetected.set(true);
+                    System.out.println("[MONITOR] total=" + (long) total + " ERROR");
                 }
                 try {
                     Thread.sleep(200);
