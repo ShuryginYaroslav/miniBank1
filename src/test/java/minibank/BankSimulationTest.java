@@ -88,4 +88,41 @@ class BankSimulationTest {
         assertEquals(500_000.0, simulation.getInitialTotal(), 0.0001);
         assertEquals(simulation.getInitialTotal(), simulation.getFinalTotal(), 0.0001);
     }
+
+    @Test
+    void orderedTransfersABandBACompleteWithoutDeadlock() throws Exception {
+        DebitAccount a = new DebitAccount(new AccountNumber("1000000001"), "A", 100_000);
+        DebitAccount b = new DebitAccount(new AccountNumber("1000000002"), "B", 100_000);
+        TransferService transferService = new TransferService(new NoCommission(), new NotificationService() {
+            @Override
+            public void notify(String message) {
+            }
+        });
+
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 20_000; i++) {
+                try {
+                    transferService.transfer(a, b, 1);
+                } catch (RuntimeException ignored) {
+                }
+            }
+        });
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 20_000; i++) {
+                try {
+                    transferService.transfer(b, a, 1);
+                } catch (RuntimeException ignored) {
+                }
+            }
+        });
+
+        t1.start();
+        t2.start();
+        t1.join(5000);
+        t2.join(5000);
+
+        assertFalse(t1.isAlive());
+        assertFalse(t2.isAlive());
+        assertEquals(200_000.0, a.getBalance() + b.getBalance(), 0.0001);
+    }
 }
