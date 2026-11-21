@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class BankSimulation {
     public static final double INITIAL_TOTAL = 500_000.0;
@@ -14,6 +15,8 @@ public class BankSimulation {
     private final TransferService transferService;
     private final AtomicBoolean running = new AtomicBoolean(true);
     private final AtomicBoolean inconsistentStateDetected = new AtomicBoolean(false);
+    private final AtomicLong successfulTransfers = new AtomicLong();
+    private final AtomicLong failedTransfers = new AtomicLong();
 
     public BankSimulation(List<BankAccount> accounts, TransferService transferService) {
         if (accounts == null || accounts.size() < 5) {
@@ -27,7 +30,7 @@ public class BankSimulation {
     }
 
     public void run() throws InterruptedException {
-        Thread[] clients = new Thread[3];
+        Thread[] clients = new Thread[5];
         for (int i = 0; i < clients.length; i++) {
             clients[i] = new Thread(new ClientTask(), "client-" + (i + 1));
         }
@@ -52,10 +55,38 @@ public class BankSimulation {
         auditor.join();
         fraud.join();
         stats.join();
+
+        printFinalBalances();
     }
 
     public boolean isInconsistentStateDetected() {
         return inconsistentStateDetected.get();
+    }
+
+    public long getSuccessfulTransfers() {
+        return successfulTransfers.get();
+    }
+
+    public long getFailedTransfers() {
+        return failedTransfers.get();
+    }
+
+    public void printFinalBalances() {
+        System.out.println("Final balances:");
+        for (BankAccount account : accounts) {
+            System.out.println(account.getId().value() + " (" + account.getOwner() + "): " + account.getBalance());
+        }
+        System.out.println("Total: " + computeTotal());
+        System.out.println("Successful transfers: " + successfulTransfers.get());
+        System.out.println("Failed transfers: " + failedTransfers.get());
+    }
+
+    private double computeTotal() {
+        double total = 0.0;
+        for (BankAccount account : accounts) {
+            total += account.getBalance();
+        }
+        return total;
     }
 
     private double totalBalanceSnapshot() {
@@ -91,7 +122,9 @@ public class BankSimulation {
                 double amount = 1 + random.nextInt(1000);
                 try {
                     transferService.transfer(from, to, amount);
+                    successfulTransfers.incrementAndGet();
                 } catch (RuntimeException ignored) {
+                    failedTransfers.incrementAndGet();
                 }
             }
         }
