@@ -8,13 +8,13 @@ import bank.domain.AccountNumber;
 
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 public class InMemoryAccountRepository implements AccountRepository {
-    private final Map<AccountNumber, BankAccount> values = new HashMap<>();
+    private final Map<AccountNumber, BankAccount> values = new ConcurrentHashMap<>();
 
     @Override
     public void save(BankAccount account) {

@@ -17,9 +17,9 @@ class TransferQueueTest {
     @Test
     void requestsAreReturnedInInsertionOrder() {
         TransferQueue queue = new TransferQueue();
-        TransferRequest a = new TransferRequest(ACC_A, ACC_B, 100);
-        TransferRequest b = new TransferRequest(ACC_B, ACC_C, 200);
-        TransferRequest c = new TransferRequest(ACC_C, ACC_A, 300);
+        TransferRequest a = new TransferRequest(1, ACC_A, ACC_B, 100);
+        TransferRequest b = new TransferRequest(2, ACC_B, ACC_C, 200);
+        TransferRequest c = new TransferRequest(3, ACC_C, ACC_A, 300);
         queue.add(a);
         queue.add(b);
         queue.add(c);
@@ -32,8 +32,8 @@ class TransferQueueTest {
     @Test
     void peekDoesNotRemoveFirstElement() {
         TransferQueue queue = new TransferQueue();
-        TransferRequest first = new TransferRequest(ACC_A, ACC_B, 100);
-        TransferRequest second = new TransferRequest(ACC_B, ACC_C, 200);
+        TransferRequest first = new TransferRequest(1, ACC_A, ACC_B, 100);
+        TransferRequest second = new TransferRequest(2, ACC_B, ACC_C, 200);
         queue.add(first);
         queue.add(second);
 
@@ -54,8 +54,8 @@ class TransferQueueTest {
     @Test
     void sizeDecreasesAfterRetrieval() {
         TransferQueue queue = new TransferQueue();
-        queue.add(new TransferRequest(ACC_A, ACC_B, 100));
-        queue.add(new TransferRequest(ACC_B, ACC_C, 200));
+        queue.add(new TransferRequest(1, ACC_A, ACC_B, 100));
+        queue.add(new TransferRequest(2, ACC_B, ACC_C, 200));
         assertEquals(2, queue.size());
 
         queue.next();
