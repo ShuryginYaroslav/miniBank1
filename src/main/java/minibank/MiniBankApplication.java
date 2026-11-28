@@ -4,6 +4,7 @@ import bank.application.BankSimulation;
 import bank.application.ExecutionMode;
 import bank.application.TransferLoadRunner;
 import bank.application.TransferService;
+import bank.application.VirtualThreadsExperiment;
 import bank.domain.AccountNumber;
 import bank.domain.BankAccount;
 import bank.domain.DebitAccount;
@@ -54,6 +55,15 @@ public class MiniBankApplication {
             int fixedPool = args.length > 3 ? Integer.parseInt(args[3]) : 4;
             long delayMs = args.length > 4 ? Long.parseLong(args[4]) : 10;
             printResult(runner.run(mode, requests, fixedPool, delayMs, true));
+            return;
+        }
+
+        if ("virtual".equals(command) || "vt".equals(command)) {
+            int tasks = args.length > 1 ? Integer.parseInt(args[1]) : VirtualThreadsExperiment.DEFAULT_TASKS;
+            long blockingMs = args.length > 2 ? Long.parseLong(args[2]) : VirtualThreadsExperiment.DEFAULT_BLOCKING_MS;
+            int fixedPool = args.length > 3 ? Integer.parseInt(args[3]) : VirtualThreadsExperiment.DEFAULT_FIXED_POOL_SIZE;
+            VirtualThreadsExperiment experiment = new VirtualThreadsExperiment();
+            experiment.print(experiment.run(tasks, blockingMs, fixedPool));
             return;
         }
 
