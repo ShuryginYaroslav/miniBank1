@@ -166,6 +166,39 @@ public class TransferLoadRunner {
         System.out.println("[MONITOR] final-check after completion: consistentTotal=" + (long) finalTotal
                 + " invariant=" + (Math.abs(initialTotal - finalTotal) < 0.0001 ? "OK" : "BROKEN"));
 
+        final int statsReceived = dispatcher.getReceivedRequests();
+        final int statsPassed = dispatcher.getPassedToExecutor();
+        final int statsSuccess = success;
+        final int statsBusinessRejected = businessRejected;
+        final int statsTechnicalErrors = error;
+        final int statsOverloadRejected = Math.max(dispatcher.getOverloadRejections(), overloadRejectedByResult);
+        final int statsUniqueWorkers = dispatcher.getUniqueWorkerCount();
+        final long statsDurationMs = durationMs;
+
+        ExecutorService reportExecutor = Executors.newFixedThreadPool(2, r -> {
+            Thread thread = new Thread(r, "final-report-worker");
+            thread.setDaemon(true);
+            return thread;
+        });
+        FinalReport report;
+        try {
+            FinalReportService reportService = new FinalReportService();
+            report = reportService.buildAsync(
+                    () -> new RequestStatistics(statsReceived, statsPassed, statsSuccess,
+                            statsBusinessRejected, statsTechnicalErrors, statsOverloadRejected,
+                            statsUniqueWorkers, statsDurationMs),
+                    () -> new BankStateSnapshot(bankService.consistentTotalBalance(),
+                            bankService.findAccounts(account -> true).size()),
+                    reportExecutor
+            ).join();
+            reportService.print(report, initialTotal);
+        } finally {
+            reportExecutor.shutdown();
+            if (!reportExecutor.awaitTermination(5, TimeUnit.SECONDS)) {
+                reportExecutor.shutdownNow();
+            }
+        }
+
         return new LoadResult(mode, requestCount, dispatcher.getReceivedRequests(), dispatcher.getPassedToExecutor(),
                 Math.max(dispatcher.getOverloadRejections(), overloadRejectedByResult), success, businessRejected, error, dispatcher.getUniqueWorkerCount(),
                 durationMs, maxQueue.get(), initialTotal, finalTotal);
