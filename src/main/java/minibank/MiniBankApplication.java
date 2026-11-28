@@ -1,6 +1,8 @@
 package minibank;
 
 import bank.application.BankSimulation;
+import bank.application.ExecutionMode;
+import bank.application.TransferLoadRunner;
 import bank.application.TransferService;
 import bank.domain.AccountNumber;
 import bank.domain.BankAccount;
@@ -11,7 +13,12 @@ import bank.ports.NotificationService;
 import java.util.List;
 
 public class MiniBankApplication {
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) throws Exception {
+        if (args.length > 0) {
+            runDispatcherMode(args[0]);
+            return;
+        }
+
         List<BankAccount> accounts = List.of(
                 new DebitAccount(new AccountNumber("1000000001"), "Ivan", 100_000),
                 new DebitAccount(new AccountNumber("1000000002"), "Anna", 100_000),
@@ -28,5 +35,37 @@ public class MiniBankApplication {
 
         BankSimulation simulation = new BankSimulation(accounts, transferService);
         simulation.run();
+    }
+
+    private static void runDispatcherMode(String arg) throws Exception {
+        TransferLoadRunner runner = new TransferLoadRunner();
+        if ("all".equalsIgnoreCase(arg)) {
+            for (ExecutionMode mode : ExecutionMode.values()) {
+                printResult(runner.run(mode));
+            }
+            return;
+        }
+
+        ExecutionMode mode = ExecutionMode.valueOf(arg.trim().toUpperCase());
+        printResult(runner.run(mode));
+    }
+
+    private static void printResult(TransferLoadRunner.LoadResult result) {
+        System.out.println();
+        System.out.println("=== DISPATCHER RUN ===");
+        System.out.println("Mode: " + result.mode());
+        System.out.println("Requests: " + result.requests());
+        System.out.println("Received: " + result.received());
+        System.out.println("Passed to executor: " + result.passed());
+        System.out.println("Overload rejections: " + result.overloadRejected());
+        System.out.println("Success: " + result.success());
+        System.out.println("Rejected: " + result.rejected());
+        System.out.println("Error: " + result.error());
+        System.out.println("Unique worker threads: " + result.uniqueWorkers());
+        System.out.println("Duration ms: " + result.durationMs());
+        System.out.println("Max observed queue size: " + result.maxQueueSize());
+        System.out.println("Initial total: " + (long) result.initialTotal());
+        System.out.println("Final total: " + (long) result.finalTotal());
+        System.out.println("Invariant: " + (result.invariantOk() ? "OK" : "BROKEN"));
     }
 }
