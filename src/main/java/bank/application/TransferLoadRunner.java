@@ -124,13 +124,22 @@ public class TransferLoadRunner {
         }
 
         int success = 0;
-        int rejected = 0;
+        int businessRejected = 0;
+        int overloadRejectedByResult = 0;
         int error = 0;
         for (int i = 0; i < futures.size(); i++) {
             TransferResult result = TransferResultCollector.collect(futures.get(i), requests.get(i).id(), 60, TimeUnit.SECONDS);
-            if (result.status() == TransferStatus.SUCCESS) success++;
-            else if (result.status() == TransferStatus.REJECTED) rejected++;
-            else if (result.status() == TransferStatus.ERROR) error++;
+            if (result.status() == TransferStatus.SUCCESS) {
+                success++;
+            } else if (result.status() == TransferStatus.REJECTED) {
+                if (result.message() != null && result.message().startsWith("Executor overload:")) {
+                    overloadRejectedByResult++;
+                } else {
+                    businessRejected++;
+                }
+            } else if (result.status() == TransferStatus.ERROR) {
+                error++;
+            }
         }
         long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
 
@@ -158,7 +167,7 @@ public class TransferLoadRunner {
                 + " invariant=" + (Math.abs(initialTotal - finalTotal) < 0.0001 ? "OK" : "BROKEN"));
 
         return new LoadResult(mode, requestCount, dispatcher.getReceivedRequests(), dispatcher.getPassedToExecutor(),
-                dispatcher.getOverloadRejections(), success, rejected, error, dispatcher.getUniqueWorkerCount(),
+                Math.max(dispatcher.getOverloadRejections(), overloadRejectedByResult), success, businessRejected, error, dispatcher.getUniqueWorkerCount(),
                 durationMs, maxQueue.get(), initialTotal, finalTotal);
     }
 
@@ -185,6 +194,9 @@ public class TransferLoadRunner {
             case SINGLE -> new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>());
             case FIXED -> new ThreadPoolExecutor(fixedPoolSize, fixedPoolSize, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>());
             case CACHED -> new ThreadPoolExecutor(0, Integer.MAX_VALUE, 60L, TimeUnit.SECONDS, new SynchronousQueue<>());
+            case OVERLOAD -> new ThreadPoolExecutor(2, 2, 0L, TimeUnit.MILLISECONDS,
+                    new java.util.concurrent.ArrayBlockingQueue<>(20),
+                    new ThreadPoolExecutor.AbortPolicy());
         };
     }
 

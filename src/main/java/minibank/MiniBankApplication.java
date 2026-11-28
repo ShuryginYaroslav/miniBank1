@@ -68,10 +68,10 @@ public class MiniBankApplication {
         System.out.println("Requests: " + result.requests());
         System.out.println("Received: " + result.received());
         System.out.println("Passed to executor: " + result.passed());
-        System.out.println("Overload rejections: " + result.overloadRejected());
         System.out.println("Success: " + result.success());
-        System.out.println("Rejected: " + result.rejected());
-        System.out.println("Error: " + result.error());
+        System.out.println("Business rejected: " + result.rejected());
+        System.out.println("Technical errors: " + result.error());
+        System.out.println("Overload rejections: " + result.overloadRejected());
         System.out.println("Unique worker threads: " + result.uniqueWorkers());
         System.out.println("Duration ms: " + result.durationMs());
         System.out.println("Max observed queue size: " + result.maxQueueSize());
