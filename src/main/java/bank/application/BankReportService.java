@@ -8,6 +8,7 @@ import bank.domain.BankAccount;
 import bank.domain.AccountNumber;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -120,6 +121,25 @@ public class BankReportService {
         return accounts.findAll().stream()
                 .mapToDouble(BankAccount::getBalance)
                 .sum();
+    }
+
+    public double consistentTotalBalance() {
+        BankAccount[] snapshot = accounts.findAll().toArray(new BankAccount[0]);
+        Arrays.sort(snapshot, Comparator.comparing(a -> a.getId().value()));
+        return sumWithLocks(snapshot, 0);
+    }
+
+    private double sumWithLocks(BankAccount[] snapshot, int index) {
+        if (index == snapshot.length) {
+            double total = 0.0;
+            for (BankAccount account : snapshot) {
+                total += account.getBalance();
+            }
+            return total;
+        }
+        synchronized (snapshot[index]) {
+            return sumWithLocks(snapshot, index + 1);
+        }
     }
 
     public OptionalDouble averageBalance() {

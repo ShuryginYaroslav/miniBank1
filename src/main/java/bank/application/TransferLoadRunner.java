@@ -10,8 +10,11 @@ import bank.ports.NotificationService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -48,6 +51,10 @@ public class TransferLoadRunner {
     }
 
     public LoadResult run(ExecutionMode mode, int requestCount, int fixedPoolSize, long delayMs) throws Exception {
+        return run(mode, requestCount, fixedPoolSize, delayMs, true);
+    }
+
+    public LoadResult run(ExecutionMode mode, int requestCount, int fixedPoolSize, long delayMs, boolean enableMonitor) throws Exception {
         InMemoryAccountRepository repository = new InMemoryAccountRepository();
         for (BankAccount account : createAccounts()) {
             repository.save(account);
@@ -80,6 +87,35 @@ public class TransferLoadRunner {
         sampler.setDaemon(true);
         sampler.start();
 
+        ScheduledExecutorService monitorScheduler = null;
+        ScheduledFuture<?> monitorTask = null;
+        if (enableMonitor) {
+            monitorScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "transfer-monitor");
+                t.setDaemon(true);
+                return t;
+            });
+            final BankService monitoredService = bankService;
+            final TransferDispatcher monitoredDispatcher = dispatcher;
+            final double expectedTotal = initialTotal;
+            monitorTask = monitorScheduler.scheduleWithFixedDelay(() -> {
+                try {
+                    int received = monitoredDispatcher.getReceivedRequests();
+                    int completed = monitoredDispatcher.getCompletedRequests();
+                    int pending = monitoredDispatcher.getPassedToExecutor() - completed;
+                    double consistentTotal = monitoredService.consistentTotalBalance();
+                    boolean invariantOk = Math.abs(expectedTotal - consistentTotal) < 0.0001;
+                    System.out.println("[MONITOR] received=" + received
+                            + " completed=" + completed
+                            + " pending=" + Math.max(0, pending)
+                            + " consistentTotal=" + (long) consistentTotal
+                            + " invariant=" + (invariantOk ? "OK" : "CHECK"));
+                } catch (RuntimeException e) {
+                    System.out.println("[MONITOR] error=" + e);
+                }
+            }, 1, 1, TimeUnit.SECONDS);
+        }
+
         List<TransferRequest> requests = buildRequests(requestCount);
         List<Future<TransferResult>> futures = new ArrayList<>(requests.size());
         long start = System.nanoTime();
@@ -98,6 +134,16 @@ public class TransferLoadRunner {
         }
         long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
 
+        if (monitorTask != null) {
+            monitorTask.cancel(false);
+        }
+        if (monitorScheduler != null) {
+            monitorScheduler.shutdown();
+            if (!monitorScheduler.awaitTermination(5, TimeUnit.SECONDS)) {
+                monitorScheduler.shutdownNow();
+            }
+        }
+
         sampling.set(false);
         sampler.interrupt();
         sampler.join(1000);
@@ -107,9 +153,13 @@ public class TransferLoadRunner {
             executor.shutdownNow();
         }
 
+        double finalTotal = bankService.consistentTotalBalance();
+        System.out.println("[MONITOR] final-check after completion: consistentTotal=" + (long) finalTotal
+                + " invariant=" + (Math.abs(initialTotal - finalTotal) < 0.0001 ? "OK" : "BROKEN"));
+
         return new LoadResult(mode, requestCount, dispatcher.getReceivedRequests(), dispatcher.getPassedToExecutor(),
                 dispatcher.getOverloadRejections(), success, rejected, error, dispatcher.getUniqueWorkerCount(),
-                durationMs, maxQueue.get(), initialTotal, bankService.totalBalance());
+                durationMs, maxQueue.get(), initialTotal, finalTotal);
     }
 
     public List<TransferRequest> buildRequests(int count) {

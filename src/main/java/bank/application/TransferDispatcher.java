@@ -18,6 +18,7 @@ public class TransferDispatcher {
     private final ExecutorService executorService;
     private final AtomicInteger receivedRequests = new AtomicInteger();
     private final AtomicInteger passedToExecutor = new AtomicInteger();
+    private final AtomicInteger completedRequests = new AtomicInteger();
     private final AtomicInteger overloadRejections = new AtomicInteger();
     private final Set<String> workerThreadNames = ConcurrentHashMap.newKeySet();
     private final int logFirstTasks;
@@ -73,6 +74,8 @@ public class TransferDispatcher {
             return new TransferResult(request.id(), TransferStatus.REJECTED, e.getMessage());
         } catch (RuntimeException e) {
             return new TransferResult(request.id(), TransferStatus.ERROR, e.toString());
+        } finally {
+            completedRequests.incrementAndGet();
         }
     }
 
@@ -82,6 +85,10 @@ public class TransferDispatcher {
 
     public int getPassedToExecutor() {
         return passedToExecutor.get();
+    }
+
+    public int getCompletedRequests() {
+        return completedRequests.get();
     }
 
     public int getOverloadRejections() {

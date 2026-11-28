@@ -122,6 +122,10 @@ public class BankService {
         return bankReportService.totalBalance();
     }
 
+    public double consistentTotalBalance() {
+        return bankReportService.consistentTotalBalance();
+    }
+
     public OptionalDouble averageBalance() {
         return bankReportService.averageBalance();
     }

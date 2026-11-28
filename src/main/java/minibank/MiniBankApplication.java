@@ -15,7 +15,7 @@ import java.util.List;
 public class MiniBankApplication {
     public static void main(String[] args) throws Exception {
         if (args.length > 0) {
-            runDispatcherMode(args[0]);
+            runDispatcherMode(args);
             return;
         }
 
@@ -37,16 +37,27 @@ public class MiniBankApplication {
         simulation.run();
     }
 
-    private static void runDispatcherMode(String arg) throws Exception {
+    private static void runDispatcherMode(String[] args) throws Exception {
         TransferLoadRunner runner = new TransferLoadRunner();
-        if ("all".equalsIgnoreCase(arg)) {
+        String command = args[0].trim().toLowerCase();
+
+        if ("all".equals(command)) {
             for (ExecutionMode mode : ExecutionMode.values()) {
                 printResult(runner.run(mode));
             }
             return;
         }
 
-        ExecutionMode mode = ExecutionMode.valueOf(arg.trim().toUpperCase());
+        if ("monitor".equals(command)) {
+            ExecutionMode mode = args.length > 1 ? ExecutionMode.valueOf(args[1].trim().toUpperCase()) : ExecutionMode.FIXED;
+            int requests = args.length > 2 ? Integer.parseInt(args[2]) : 2000;
+            int fixedPool = args.length > 3 ? Integer.parseInt(args[3]) : 4;
+            long delayMs = args.length > 4 ? Long.parseLong(args[4]) : 10;
+            printResult(runner.run(mode, requests, fixedPool, delayMs, true));
+            return;
+        }
+
+        ExecutionMode mode = ExecutionMode.valueOf(command.toUpperCase());
         printResult(runner.run(mode));
     }
 
