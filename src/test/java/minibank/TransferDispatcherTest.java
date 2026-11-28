@@ -5,6 +5,7 @@ import bank.application.BankService;
 import bank.application.TransferDispatcher;
 import bank.application.TransferRequest;
 import bank.application.TransferResult;
+import bank.application.TransferResultCollector;
 import bank.application.TransferService;
 import bank.application.TransferStatus;
 import bank.domain.AccountNumber;
@@ -57,8 +58,8 @@ class TransferDispatcherTest {
         int success = 0;
         int rejected = 0;
         int error = 0;
-        for (Future<TransferResult> future : futures) {
-            TransferResult result = future.get(10, TimeUnit.SECONDS);
+        for (int i = 0; i < futures.size(); i++) {
+            TransferResult result = TransferResultCollector.collect(futures.get(i), i + 1, 10, TimeUnit.SECONDS);
             assertNotNull(result);
             assertNotNull(result.status());
             if (result.status() == TransferStatus.SUCCESS) success++;
@@ -77,6 +78,47 @@ class TransferDispatcherTest {
         assertTrue(rejected > 0);
         assertEquals(0, error);
         assertEquals(initialTotal, bankService.totalBalance(), 0.0001);
+    }
+
+    @Test
+    void collectorHandlesExecutionException() throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Future<TransferResult> future = executor.submit(() -> {
+                throw new RuntimeException("boom");
+            });
+
+            TransferResult result = TransferResultCollector.collect(future, 42, 5, TimeUnit.SECONDS);
+
+            assertEquals(42, result.requestId());
+            assertEquals(TransferStatus.ERROR, result.status());
+            assertTrue(result.message().contains("ExecutionException"));
+            assertTrue(result.message().contains("boom"));
+        } finally {
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
+    void collectorHandlesTimeout() throws Exception {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Future<TransferResult> future = executor.submit(() -> {
+                Thread.sleep(5_000);
+                return new TransferResult(7, TransferStatus.SUCCESS, "late");
+            });
+
+            TransferResult result = TransferResultCollector.collect(future, 7, 100, TimeUnit.MILLISECONDS);
+
+            assertEquals(7, result.requestId());
+            assertEquals(TransferStatus.ERROR, result.status());
+            assertTrue(result.message().contains("Timeout"));
+            assertTrue(future.isCancelled() || future.isDone());
+        } finally {
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS));
+        }
     }
 
     private static TransferRequest createRequest(int i) {

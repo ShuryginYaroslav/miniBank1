@@ -126,8 +126,8 @@ public class TransferLoadRunner {
         int success = 0;
         int rejected = 0;
         int error = 0;
-        for (Future<TransferResult> future : futures) {
-            TransferResult result = future.get(60, TimeUnit.SECONDS);
+        for (int i = 0; i < futures.size(); i++) {
+            TransferResult result = TransferResultCollector.collect(futures.get(i), requests.get(i).id(), 60, TimeUnit.SECONDS);
             if (result.status() == TransferStatus.SUCCESS) success++;
             else if (result.status() == TransferStatus.REJECTED) rejected++;
             else if (result.status() == TransferStatus.ERROR) error++;
