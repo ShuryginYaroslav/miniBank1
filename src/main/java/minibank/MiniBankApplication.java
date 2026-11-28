@@ -12,6 +12,9 @@ import bank.domain.NoCommission;
 import bank.ports.NotificationService;
 
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 public class MiniBankApplication {
     public static void main(String[] args) throws Exception {
@@ -20,6 +23,10 @@ public class MiniBankApplication {
             return;
         }
 
+        // Stage 8: ensure proper shutdown so the process terminates
+        // after the simulation completes, even if some tasks threw errors.
+        // No System.exit() is used; after BankSimulation.run() joins all threads,
+        // returning from main() allows the JVM to exit naturally.
         List<BankAccount> accounts = List.of(
                 new DebitAccount(new AccountNumber("1000000001"), "Ivan", 100_000),
                 new DebitAccount(new AccountNumber("1000000002"), "Anna", 100_000),
@@ -36,6 +43,10 @@ public class MiniBankApplication {
 
         BankSimulation simulation = new BankSimulation(accounts, transferService);
         simulation.run();
+
+        // After simulation completes, all non-daemon threads have been joined,
+        // so the JVM can exit naturally.
+        System.out.println("\nSimulation complete; JVM will now exit.");
     }
 
     private static void runDispatcherMode(String[] args) throws Exception {

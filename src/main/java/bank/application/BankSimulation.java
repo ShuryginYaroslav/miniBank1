@@ -54,17 +54,38 @@ public class BankSimulation {
         Thread.sleep(3000);
         running.set(false);
 
+        // Wait for client threads to finish their current iteration and exit
         for (Thread t : clients) {
-            t.join();
+            try {
+                t.join(5000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
         }
 
+        // Cancel and wait for periodic tasks
         auditor.interrupt();
         fraud.interrupt();
         stats.interrupt();
-        auditor.join();
-        fraud.join();
-        stats.join();
 
+        try {
+            auditor.join(5000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        try {
+            fraud.join(5000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        try {
+            stats.join(5000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        // Final report
         finalTotal = computeTotal();
         printFinalBalances();
         System.out.println();
